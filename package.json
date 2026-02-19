@@ -1,0 +1,13 @@
+{
+  "name": "turkish-gold-calculator",
+  "version": "1.0.0",
+  "description": "Türkiye için altın bazlı finansal karar aracı - Kuşadası ev alımı, kira ve altın yatırımı karşılaştırması",
+  "main": "index.html",
+  "scripts": {
+    "dev": "python -m http.server 3000",
+    "start": "python -m http.server 8000"
+  },
+  "keywords": ["turkish", "gold", "finance", "calculator", "kusadasi", "investment"],
+  "author": "Jarvis AI",
+  "license": "MIT"
+}
