@@ -248,14 +248,20 @@
         </div>
 
         <div class="thesis">
-            <strong>💡 Temel Yaklaşım:</strong> Bu araç altın gramını temel alır. Gerçek varlıklar (evler) genellikle altına karşı değer kaybeder. 
-            Altın paranın gerçek ölçüsüdür, TL değil.
+            <strong>💡 Temel Yaklaşım:</strong> Bu araç altın gramını temel alır. Elindeki altın gram sayısı değişmez - sadece TL fiyatı yükselir. 
+            Gerçek varlıklar (evler) genellikle altına karşı değer kaybeder. Altın paranın gerçek ölçüsüdür, TL değil.
         </div>
 
         <div class="section">
             <h2>📊 Şule'nin Durumu</h2>
             
             <div class="inputs-grid">
+                <div class="input-group">
+                    <label for="currentGoldPrice">Şu Anki Altın Fiyatı (TL/gram)</label>
+                    <input type="range" id="currentGoldPrice" min="2000" max="8000" value="4500" step="50">
+                    <div class="value-display" id="currentGoldPriceDisplay">4.500 TL</div>
+                </div>
+
                 <div class="input-group">
                     <label for="currentGold">Şu An Elindeki Altın (gram)</label>
                     <input type="range" id="currentGold" min="100" max="10000" value="2000" step="50">
@@ -278,9 +284,9 @@
                 </div>
 
                 <div class="input-group">
-                    <label for="goldReturn">Yıllık Altın Getirisi (%)</label>
-                    <div class="sublabel">Altının TL karşısında değerlenmesi</div>
-                    <input type="range" id="goldReturn" min="0" max="40" value="20" step="1">
+                    <label for="goldReturn">Altın Fiyatının TL'deki Artışı (%)</label>
+                    <div class="sublabel">Altın gram sayın değişmez, sadece TL fiyatı yükselir</div>
+                    <input type="range" id="goldReturn" min="0" max="50" value="20" step="1">
                     <div class="value-display" id="goldReturnDisplay">20%</div>
                 </div>
 
@@ -354,8 +360,7 @@
     </div>
 
     <script>
-        // Current gold price in TL (this should be updated regularly)
-        const CURRENT_GOLD_PRICE = 4500; // TL per gram
+        // Gold price will be dynamic from slider
         
         let timeChart = null;
 
@@ -379,25 +384,25 @@
         function calculate() {
             const currentGold = parseFloat(document.getElementById('currentGold').value);
             const homePrice = parseFloat(document.getElementById('homePrice').value);
-            const monthlyRent = parseFloat(document.getElementById('monthlyRent').value);
+            const monthlyRentGrams = parseFloat(document.getElementById('monthlyRent').value);
+            const currentGoldPrice = parseFloat(document.getElementById('currentGoldPrice').value);
             const goldReturn = parseFloat(document.getElementById('goldReturn').value) / 100;
             const homeVsGold = parseFloat(document.getElementById('homeVsGold').value) / 100;
             const years = parseInt(document.getElementById('investmentYears').value);
             const rentIncrease = parseFloat(document.getElementById('rentIncrease').value) / 100;
             const homeMaintenance = parseFloat(document.getElementById('homeMaintenance').value);
 
-            const futureGoldPrice = CURRENT_GOLD_PRICE * Math.pow(1 + goldReturn, years);
+            const futureGoldPrice = currentGoldPrice * Math.pow(1 + goldReturn, years);
 
             // OPTION A: Buy Home
-            const goldAfterHomePurchase = currentGold - homePrice;
-            const grownRemainingGold = goldAfterHomePurchase * Math.pow(1 + goldReturn, years);
+            const goldAfterHomePurchase = currentGold - homePrice; // Remaining gold grams
             const totalHomeMaintenance = homeMaintenance * years;
-            const futureHomeValue = homePrice * Math.pow(1 + homeVsGold, years);
-            const homeScenarioTotal = grownRemainingGold + futureHomeValue - totalHomeMaintenance;
+            const futureHomeValueInGold = homePrice * Math.pow(1 + homeVsGold, years);
+            const homeScenarioTotal = goldAfterHomePurchase + futureHomeValueInGold - totalHomeMaintenance;
 
             // OPTION B: Keep Gold, Pay Rent
             let goldSimulation = [];
-            let remainingGold = currentGold;
+            let remainingGold = currentGold; // Physical grams - these don't multiply!
             let rentGoldWarning = false;
             
             for (let year = 0; year <= years; year++) {
@@ -407,12 +412,9 @@
                 });
                 
                 if (year < years) {
-                    // Apply gold growth first
-                    remainingGold = remainingGold * (1 + goldReturn);
-                    
-                    // Subtract rent payments for the year
-                    const currentYearRent = monthlyRent * 12 * Math.pow(1 + rentIncrease, year);
-                    remainingGold = remainingGold - currentYearRent;
+                    // Subtract rent payments for the year (rent is already in gold grams)
+                    const currentYearRentGrams = monthlyRentGrams * 12 * Math.pow(1 + rentIncrease, year);
+                    remainingGold = remainingGold - currentYearRentGrams;
                     
                     if (remainingGold < 0) {
                         rentGoldWarning = true;
@@ -424,24 +426,24 @@
             const goldScenarioTotal = remainingGold;
 
             // Update displays
-            updateResultDisplays(homeScenarioTotal, goldScenarioTotal, futureGoldPrice, goldAfterHomePurchase, futureHomeValue, totalHomeMaintenance, currentGold, goldSimulation);
+            updateResultDisplays(homeScenarioTotal, goldScenarioTotal, futureGoldPrice, goldAfterHomePurchase, futureHomeValueInGold, totalHomeMaintenance, currentGold, goldSimulation, currentGoldPrice);
             
             // Show warning if needed
             document.getElementById('warningBox').style.display = rentGoldWarning ? 'block' : 'none';
             
             // Update chart
-            updateChart(goldSimulation, homePrice, goldAfterHomePurchase, years, goldReturn);
+            updateChart(goldSimulation, homePrice, goldAfterHomePurchase, years, homeVsGold);
             
             // Calculate break-even
-            calculateBreakeven(currentGold, homePrice, monthlyRent, goldReturn, rentIncrease, years, homeMaintenance);
+            calculateBreakeven(currentGold, homePrice, monthlyRentGrams, rentIncrease, years, homeMaintenance);
         }
 
-        function updateResultDisplays(homeTotal, goldTotal, futureGoldPrice, goldAfterPurchase, futureHomeValue, totalMaintenance, currentGold, goldSim) {
+        function updateResultDisplays(homeTotal, goldTotal, futureGoldPrice, goldAfterPurchase, futureHomeValue, totalMaintenance, currentGold, goldSim, currentGoldPrice) {
             // Home option
             document.getElementById('homeOption').textContent = formatGrams(homeTotal);
             document.getElementById('homeOptionTL').textContent = formatTL(homeTotal * futureGoldPrice);
             document.getElementById('homeBreakdown').innerHTML = 
-                `Kalan altın: ${formatGrams(goldAfterPurchase * Math.pow(1 + parseFloat(document.getElementById('goldReturn').value) / 100, parseInt(document.getElementById('investmentYears').value)))}<br>` +
+                `Kalan altın: ${formatGrams(goldAfterPurchase)}<br>` +
                 `+ Ev değeri: ${formatGrams(futureHomeValue)}<br>` +
                 `- Ev masrafı: ${formatGrams(totalMaintenance)}`;
 
@@ -449,11 +451,11 @@
             document.getElementById('goldOption').textContent = formatGrams(goldTotal);
             document.getElementById('goldOptionTL').textContent = formatTL(goldTotal * futureGoldPrice);
             
-            const totalRentPaid = currentGold * Math.pow(1 + parseFloat(document.getElementById('goldReturn').value) / 100, parseInt(document.getElementById('investmentYears').value)) - goldTotal;
+            const totalRentPaid = currentGold - goldTotal;
             document.getElementById('goldBreakdown').innerHTML = 
                 `Başlangıç: ${formatGrams(currentGold)}<br>` +
-                `Altın büyümesi sonrası<br>` +
-                `- Toplam kira: ${formatGrams(totalRentPaid)}`;
+                `- Toplam kira: ${formatGrams(totalRentPaid)}<br>` +
+                `= Kalan: ${formatGrams(goldTotal)}`;
 
             // Winner
             const difference = Math.abs(homeTotal - goldTotal);
@@ -470,7 +472,7 @@
             }
         }
 
-        function calculateBreakeven(currentGold, homePrice, monthlyRent, goldReturn, rentIncrease, years, homeMaintenance) {
+        function calculateBreakeven(currentGold, homePrice, monthlyRentGrams, rentIncrease, years, homeMaintenance) {
             // Binary search for break-even home vs gold appreciation rate
             let low = -0.3, high = 0.3;
             const tolerance = 0.001;
@@ -480,16 +482,14 @@
                 
                 // Calculate home scenario with this appreciation rate
                 const goldAfterPurchase = currentGold - homePrice;
-                const grownGold = goldAfterPurchase * Math.pow(1 + goldReturn, years);
                 const futureHomeValue = homePrice * Math.pow(1 + mid, years);
-                const homeTotal = grownGold + futureHomeValue - (homeMaintenance * years);
+                const homeTotal = goldAfterPurchase + futureHomeValue - (homeMaintenance * years);
                 
-                // Calculate gold scenario
+                // Calculate gold scenario (corrected - no gold multiplication)
                 let remainingGold = currentGold;
                 for (let year = 0; year < years; year++) {
-                    remainingGold = remainingGold * (1 + goldReturn);
-                    const currentYearRent = monthlyRent * 12 * Math.pow(1 + rentIncrease, year);
-                    remainingGold = remainingGold - currentYearRent;
+                    const currentYearRentGrams = monthlyRentGrams * 12 * Math.pow(1 + rentIncrease, year);
+                    remainingGold = remainingGold - currentYearRentGrams;
                     if (remainingGold < 0) remainingGold = 0;
                 }
                 
@@ -511,7 +511,7 @@
             }
         }
 
-        function updateChart(goldSimulation, homePrice, goldAfterPurchase, years, goldReturn) {
+        function updateChart(goldSimulation, homePrice, goldAfterPurchase, years, homeVsGoldRate) {
             const ctx = document.getElementById('timeChart');
             
             if (timeChart) {
@@ -522,11 +522,10 @@
             const labels = goldSimulation.map(point => `${point.year}. yıl`);
             const goldData = goldSimulation.map(point => point.gold);
             
-            // Home scenario data (simplified - just remaining gold + static home value)
+            // Home scenario data - remaining gold grams + home value in gold grams
             const homeData = goldSimulation.map(point => {
-                const grownRemainingGold = goldAfterPurchase * Math.pow(1 + goldReturn, point.year);
-                const currentHomeValue = homePrice * Math.pow(1 + parseFloat(document.getElementById('homeVsGold').value) / 100, point.year);
-                return grownRemainingGold + currentHomeValue;
+                const currentHomeValue = homePrice * Math.pow(1 + homeVsGoldRate, point.year);
+                return goldAfterPurchase + currentHomeValue;
             });
             
             timeChart = new Chart(ctx, {
@@ -602,6 +601,7 @@
         }
 
         function updateDisplays() {
+            const currentGoldPrice = document.getElementById('currentGoldPrice').value;
             const currentGold = document.getElementById('currentGold').value;
             const homePrice = document.getElementById('homePrice').value;
             const monthlyRent = document.getElementById('monthlyRent').value;
@@ -611,14 +611,16 @@
             const rentIncrease = document.getElementById('rentIncrease').value;
             const homeMaintenance = document.getElementById('homeMaintenance').value;
 
+            document.getElementById('currentGoldPriceDisplay').textContent = formatTL(currentGoldPrice);
+            
             document.getElementById('currentGoldDisplay').textContent = formatGrams(currentGold);
-            document.getElementById('currentGoldTL').textContent = formatTL(currentGold * CURRENT_GOLD_PRICE);
+            document.getElementById('currentGoldTL').textContent = formatTL(currentGold * currentGoldPrice);
             
             document.getElementById('homePriceDisplay').textContent = formatGrams(homePrice);
-            document.getElementById('homePriceTL').textContent = formatTL(homePrice * CURRENT_GOLD_PRICE);
+            document.getElementById('homePriceTL').textContent = formatTL(homePrice * currentGoldPrice);
             
             document.getElementById('monthlyRentDisplay').textContent = formatNumber(monthlyRent) + ' gram';
-            document.getElementById('monthlyRentTL').textContent = formatTL(monthlyRent * CURRENT_GOLD_PRICE) + '/ay';
+            document.getElementById('monthlyRentTL').textContent = formatTL(monthlyRent * currentGoldPrice) + '/ay';
             
             document.getElementById('goldReturnDisplay').textContent = goldReturn + '%';
             document.getElementById('homeVsGoldDisplay').textContent = homeVsGold + '%';
@@ -626,11 +628,11 @@
             document.getElementById('rentIncreaseDisplay').textContent = rentIncrease + '%';
             
             document.getElementById('homeMaintenanceDisplay').textContent = homeMaintenance + ' gram/yıl';
-            document.getElementById('homeMaintenanceTL').textContent = formatTL(homeMaintenance * CURRENT_GOLD_PRICE) + '/yıl';
+            document.getElementById('homeMaintenanceTL').textContent = formatTL(homeMaintenance * currentGoldPrice) + '/yıl';
         }
 
         // Event listeners
-        const inputs = ['currentGold', 'homePrice', 'monthlyRent', 'goldReturn', 'homeVsGold', 'investmentYears', 'rentIncrease', 'homeMaintenance'];
+        const inputs = ['currentGoldPrice', 'currentGold', 'homePrice', 'monthlyRent', 'goldReturn', 'homeVsGold', 'investmentYears', 'rentIncrease', 'homeMaintenance'];
         inputs.forEach(inputId => {
             document.getElementById(inputId).addEventListener('input', () => {
                 updateDisplays();
