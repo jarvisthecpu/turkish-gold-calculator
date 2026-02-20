@@ -3,7 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Altın Bazlı Finansal Karar Aracı | Kuşadası</title>
+    <title>Şule'nin Altın Kararı | Ev mi Kira mı?</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <style>
         * {
             margin: 0;
@@ -31,14 +32,26 @@
 
         .header h1 {
             color: #C9A84C;
-            font-size: 2.5rem;
+            font-size: 2.8rem;
             margin-bottom: 10px;
             text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
         }
 
         .header p {
-            font-size: 1.1rem;
+            font-size: 1.3rem;
             color: #cccccc;
+            margin-bottom: 10px;
+        }
+
+        .thesis {
+            background: rgba(201, 168, 76, 0.1);
+            border: 1px solid rgba(201, 168, 76, 0.4);
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+            color: #C9A84C;
+            font-size: 1.1rem;
+            margin-bottom: 30px;
         }
 
         .section {
@@ -46,26 +59,26 @@
             border: 1px solid rgba(201, 168, 76, 0.3);
             border-radius: 15px;
             padding: 30px;
-            margin-bottom: 40px;
+            margin-bottom: 30px;
             backdrop-filter: blur(10px);
         }
 
         .section h2 {
             color: #C9A84C;
-            font-size: 1.8rem;
+            font-size: 1.6rem;
             margin-bottom: 25px;
             text-align: center;
         }
 
-        .calculator-grid {
+        .inputs-grid {
             display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 40px;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 25px;
             margin-bottom: 30px;
         }
 
         .input-group {
-            margin-bottom: 20px;
+            margin-bottom: 15px;
         }
 
         .input-group label {
@@ -73,13 +86,19 @@
             color: #C9A84C;
             font-weight: 600;
             margin-bottom: 8px;
-            font-size: 0.9rem;
+            font-size: 1rem;
+        }
+
+        .input-group .sublabel {
+            font-size: 0.8rem;
+            color: #999;
+            margin-bottom: 8px;
         }
 
         .input-group input[type="range"] {
             width: 100%;
-            height: 6px;
-            border-radius: 3px;
+            height: 8px;
+            border-radius: 4px;
             background: #2d2d44;
             outline: none;
             -webkit-appearance: none;
@@ -88,84 +107,135 @@
         .input-group input[type="range"]::-webkit-slider-thumb {
             -webkit-appearance: none;
             appearance: none;
-            width: 18px;
-            height: 18px;
+            width: 20px;
+            height: 20px;
             border-radius: 50%;
             background: #C9A84C;
             cursor: pointer;
-            box-shadow: 0 2px 4px rgba(0,0,0,0.3);
+            box-shadow: 0 2px 6px rgba(0,0,0,0.3);
         }
 
         .value-display {
             background: rgba(201, 168, 76, 0.2);
-            padding: 5px 10px;
-            border-radius: 5px;
+            padding: 8px 12px;
+            border-radius: 8px;
             font-weight: bold;
             color: #C9A84C;
+            margin-top: 8px;
+            font-size: 1.1rem;
+        }
+
+        .tl-equivalent {
+            color: #999;
+            font-size: 0.85rem;
             margin-top: 5px;
         }
 
         .results {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-            gap: 20px;
-            margin-top: 30px;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 25px;
+            margin-bottom: 30px;
         }
 
         .result-card {
             background: rgba(255, 255, 255, 0.08);
             border: 1px solid rgba(201, 168, 76, 0.4);
-            border-radius: 12px;
-            padding: 20px;
+            border-radius: 15px;
+            padding: 25px;
             text-align: center;
         }
 
         .result-card h3 {
             color: #C9A84C;
-            margin-bottom: 15px;
-            font-size: 1.3rem;
+            margin-bottom: 20px;
+            font-size: 1.4rem;
         }
 
-        .result-value {
-            font-size: 1.5rem;
+        .result-hero {
+            font-size: 2.2rem;
             font-weight: bold;
-            margin: 10px 0;
+            margin: 15px 0;
+            color: #C9A84C;
         }
 
-        .gold-display {
-            font-size: 1.1rem;
-            color: #C9A84C;
-            margin: 5px 0;
+        .result-secondary {
+            color: #999;
+            font-size: 1rem;
+            margin: 10px 0;
         }
 
         .winner {
             background: linear-gradient(45deg, #C9A84C, #d4b85a);
             color: #1a1a2e;
-            padding: 20px;
-            border-radius: 12px;
+            padding: 25px;
+            border-radius: 15px;
             text-align: center;
-            margin-top: 30px;
-            font-size: 1.2rem;
+            margin: 30px 0;
+            font-size: 1.4rem;
             font-weight: bold;
-            box-shadow: 0 4px 15px rgba(201, 168, 76, 0.3);
+            box-shadow: 0 6px 20px rgba(201, 168, 76, 0.3);
+        }
+
+        .insight-box {
+            background: rgba(201, 168, 76, 0.15);
+            border: 2px solid rgba(201, 168, 76, 0.5);
+            border-radius: 15px;
+            padding: 25px;
+            margin: 30px 0;
+            text-align: center;
+        }
+
+        .insight-box h3 {
+            color: #C9A84C;
+            font-size: 1.3rem;
+            margin-bottom: 15px;
+        }
+
+        .insight-box p {
+            font-size: 1.1rem;
+            line-height: 1.6;
+        }
+
+        .chart-container {
+            position: relative;
+            height: 400px;
+            margin: 30px 0;
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 12px;
+            padding: 20px;
+        }
+
+        .warning {
+            background: rgba(255, 100, 100, 0.2);
+            border: 1px solid rgba(255, 100, 100, 0.5);
+            border-radius: 10px;
+            padding: 15px;
+            margin: 15px 0;
+            color: #ffcccc;
+            text-align: center;
+            font-weight: bold;
         }
 
         @media (max-width: 768px) {
-            .calculator-grid {
-                grid-template-columns: 1fr;
-                gap: 20px;
-            }
-            
             .header h1 {
-                font-size: 2rem;
+                font-size: 2.2rem;
             }
             
-            .section {
-                padding: 20px;
+            .header p {
+                font-size: 1.1rem;
+            }
+            
+            .inputs-grid {
+                grid-template-columns: 1fr;
             }
             
             .results {
                 grid-template-columns: 1fr;
+            }
+
+            .result-hero {
+                font-size: 1.8rem;
             }
         }
     </style>
@@ -173,228 +243,402 @@
 <body>
     <div class="container">
         <div class="header">
-            <h1>💰 Altın Bazlı Finansal Karar Aracı</h1>
-            <p>Kuşadası'da ev alımı, kira ve altın yatırımı karşılaştırması</p>
+            <h1>🏠✨ Şule'nin Büyük Kararı</h1>
+            <p>Altını satıp ev mi alayım, yoksa kirada kalıp altını büyüteyim mi?</p>
         </div>
 
-        <!-- Calculator Section -->
+        <div class="thesis">
+            <strong>💡 Temel Yaklaşım:</strong> Bu araç altın gramını temel alır. Gerçek varlıklar (evler) genellikle altına karşı değer kaybeder. 
+            Altın paranın gerçek ölçüsüdür, TL değil.
+        </div>
+
         <div class="section">
-            <h2>📊 EV AL MI, KİRA'DA MI KAL, YOKSA ALTIN MI AL?</h2>
-            <p style="text-align: center; margin-bottom: 20px; color: #cccccc;">
-                Ev alımı tam nakit ödeme ile varsayılmaktadır
-            </p>
+            <h2>📊 Şule'nin Durumu</h2>
             
-            <div class="calculator-grid">
-                <div class="inputs-left">
-                    <div class="input-group">
-                        <label for="homePrice">Ev Fiyatı (TL)</label>
-                        <input type="range" id="homePrice" min="1000000" max="20000000" value="5000000" step="100000">
-                        <div class="value-display" id="homePriceDisplay">5.000.000 TL</div>
-                    </div>
-
-                    <div class="input-group">
-                        <label for="monthlyRent">Aylık Kira (TL)</label>
-                        <input type="range" id="monthlyRent" min="5000" max="100000" value="25000" step="1000">
-                        <div class="value-display" id="monthlyRentDisplay">25.000 TL</div>
-                    </div>
-
-                    <div class="input-group">
-                        <label for="goldPrice">Gram Altın Fiyatı (TL)</label>
-                        <input type="range" id="goldPrice" min="2000" max="10000" value="4500" step="100">
-                        <div class="value-display" id="goldPriceDisplay">4.500 TL</div>
-                    </div>
-
-                    <div class="input-group">
-                        <label for="homeAppreciation">Yıllık Konut Değer Artışı (%)</label>
-                        <input type="range" id="homeAppreciation" min="0" max="50" value="25" step="1">
-                        <div class="value-display" id="homeAppreciationDisplay">25%</div>
-                    </div>
-
-                    <div class="input-group">
-                        <label for="goldReturn">Yıllık Altın Getirisi (%)</label>
-                        <input type="range" id="goldReturn" min="0" max="50" value="20" step="1">
-                        <div class="value-display" id="goldReturnDisplay">20%</div>
-                    </div>
+            <div class="inputs-grid">
+                <div class="input-group">
+                    <label for="currentGold">Şu An Elindeki Altın (gram)</label>
+                    <input type="range" id="currentGold" min="100" max="10000" value="2000" step="50">
+                    <div class="value-display" id="currentGoldDisplay">2.000 gram</div>
+                    <div class="tl-equivalent" id="currentGoldTL">-</div>
                 </div>
 
-                <div class="inputs-right">
-                    <div class="input-group">
-                        <label for="investmentHorizon">Yatırım Süresi (Yıl)</label>
-                        <input type="range" id="investmentHorizon" min="1" max="30" value="10" step="1">
-                        <div class="value-display" id="investmentHorizonDisplay">10 Yıl</div>
-                    </div>
+                <div class="input-group">
+                    <label for="homePrice">Evin Fiyatı (altın gram)</label>
+                    <input type="range" id="homePrice" min="100" max="8000" value="3000" step="50">
+                    <div class="value-display" id="homePriceDisplay">3.000 gram</div>
+                    <div class="tl-equivalent" id="homePriceTL">-</div>
+                </div>
 
-                    <div class="input-group">
-                        <label for="rentIncrease">Yıllık Kira Artışı (%)</label>
-                        <input type="range" id="rentIncrease" min="0" max="100" value="25" step="5">
-                        <div class="value-display" id="rentIncreaseDisplay">25%</div>
-                    </div>
+                <div class="input-group">
+                    <label for="monthlyRent">Aylık Kira (altın gram)</label>
+                    <input type="range" id="monthlyRent" min="0.5" max="20" value="4" step="0.1">
+                    <div class="value-display" id="monthlyRentDisplay">4,0 gram</div>
+                    <div class="tl-equivalent" id="monthlyRentTL">-</div>
+                </div>
 
-                    <div class="input-group">
-                        <label for="maintenance">Aylık Aidat + Gider (TL)</label>
-                        <input type="range" id="maintenance" min="0" max="10000" value="2000" step="250">
-                        <div class="value-display" id="maintenanceDisplay">2.000 TL</div>
-                    </div>
+                <div class="input-group">
+                    <label for="goldReturn">Yıllık Altın Getirisi (%)</label>
+                    <div class="sublabel">Altının TL karşısında değerlenmesi</div>
+                    <input type="range" id="goldReturn" min="0" max="40" value="20" step="1">
+                    <div class="value-display" id="goldReturnDisplay">20%</div>
+                </div>
 
-                    <div class="input-group">
-                        <label for="opportunityCost">Fırsat Maliyeti (Yıllık %)</label>
-                        <input type="range" id="opportunityCost" min="0" max="50" value="25" step="1">
-                        <div class="value-display" id="opportunityCostDisplay">25%</div>
-                    </div>
+                <div class="input-group">
+                    <label for="homeVsGold">Evin Altın Karşısındaki Değer Değişimi (%)</label>
+                    <div class="sublabel">Genellikle erir - evler altına karşı değer kaybeder</div>
+                    <input type="range" id="homeVsGold" min="-20" max="10" value="-5" step="0.5">
+                    <div class="value-display" id="homeVsGoldDisplay">-5,0%</div>
+                </div>
+
+                <div class="input-group">
+                    <label for="investmentYears">Kaç Yıl Sonrası İçin Hesap? (yıl)</label>
+                    <input type="range" id="investmentYears" min="1" max="30" value="10" step="1">
+                    <div class="value-display" id="investmentYearsDisplay">10 yıl</div>
+                </div>
+
+                <div class="input-group">
+                    <label for="rentIncrease">Yıllık Kira Artışı - Altın Cinsinden (%)</label>
+                    <div class="sublabel">Altın bazında kira nasıl değişir</div>
+                    <input type="range" id="rentIncrease" min="-10" max="20" value="0" step="0.5">
+                    <div class="value-display" id="rentIncreaseDisplay">0,0%</div>
+                </div>
+
+                <div class="input-group">
+                    <label for="homeMaintenance">Evin Yıllık Masrafı (gram)</label>
+                    <div class="sublabel">Aidat, tadilat, vergiler vs.</div>
+                    <input type="range" id="homeMaintenance" min="0" max="500" value="20" step="5">
+                    <div class="value-display" id="homeMaintenanceDisplay">20 gram/yıl</div>
+                    <div class="tl-equivalent" id="homeMaintenanceTL">-</div>
                 </div>
             </div>
+        </div>
 
-            <div class="results" id="results">
-                <div class="result-card">
-                    <h3>🏠 Ev Satın Alma (Nakit)</h3>
-                    <div class="result-value" id="buyingCost">-</div>
-                    <div>Toplam Maliyet</div>
-                    <div class="result-value" id="buyingEquity">-</div>
-                    <div>Net Kar/Zarar</div>
-                    <div class="gold-display" id="buyingGold">-</div>
-                    <div>Altın Gram Cinsinden</div>
-                </div>
-
-                <div class="result-card">
-                    <h3>🏠 Kira'da Kalma</h3>
-                    <div class="result-value" id="rentingCost">-</div>
-                    <div>Toplam Kira Ödemesi</div>
-                    <div class="gold-display" id="rentingGold">-</div>
-                    <div>Altın Gram Cinsinden</div>
-                    <div class="result-value" id="rentPlusGold">-</div>
-                    <div>Kira + Altın Yatırımı</div>
-                </div>
-
-                <div class="result-card">
-                    <h3>🥇 Altın Yatırımı</h3>
-                    <div class="result-value" id="goldValue">-</div>
-                    <div>Altın Değeri</div>
-                    <div class="result-value" id="goldProfit">-</div>
-                    <div>Net Kar</div>
-                    <div class="gold-display" id="goldGrams">-</div>
-                    <div>Altın Gram Miktarı</div>
-                </div>
+        <div class="results">
+            <div class="result-card">
+                <h3>🏠 SEÇENEK A: EV AL</h3>
+                <div style="color: #ccc; margin-bottom: 10px;">Altını sat, evi nakit al</div>
+                <div class="result-hero" id="homeOption">- gram</div>
+                <div class="result-secondary" id="homeOptionTL">-</div>
+                <div style="margin-top: 15px; font-size: 0.9rem; color: #999;" id="homeBreakdown">-</div>
             </div>
 
-            <div class="winner" id="winner">
-                Hesaplama yapılıyor...
+            <div class="result-card">
+                <h3>💰 SEÇENEK B: ALTIN TUT</h3>
+                <div style="color: #ccc; margin-bottom: 10px;">Kirada kal, altını büyüt</div>
+                <div class="result-hero" id="goldOption">- gram</div>
+                <div class="result-secondary" id="goldOptionTL">-</div>
+                <div style="margin-top: 15px; font-size: 0.9rem; color: #999;" id="goldBreakdown">-</div>
             </div>
+        </div>
+
+        <div class="winner" id="winner">
+            Hesaplama yapılıyor...
+        </div>
+
+        <div class="insight-box">
+            <h3>🔍 Kritik Nokta</h3>
+            <p id="breakevenInsight">-</p>
+        </div>
+
+        <div class="section">
+            <h2>📈 Zaman İçindeki Değişim</h2>
+            <div class="chart-container">
+                <canvas id="timeChart"></canvas>
+            </div>
+        </div>
+
+        <div id="warningBox" class="warning" style="display: none;">
+            ⚠️ DİKKAT: Bu senaryoda altınların biter! Kira ödemelerinden sonra elimde altın kalmaz.
         </div>
     </div>
 
     <script>
+        // Current gold price in TL (this should be updated regularly)
+        const CURRENT_GOLD_PRICE = 4500; // TL per gram
+        
+        let timeChart = null;
+
         // Turkish number formatting
         function formatNumber(number) {
-            return new Intl.NumberFormat('tr-TR').format(Math.round(number));
+            return new Intl.NumberFormat('tr-TR', {
+                minimumFractionDigits: 0,
+                maximumFractionDigits: 1
+            }).format(number);
         }
 
-        function formatCurrency(number) {
-            return formatNumber(number) + ' TL';
+        function formatGrams(grams) {
+            return formatNumber(grams) + ' gram';
         }
 
-        function formatGold(number) {
-            return formatNumber(number) + ' gr';
+        function formatTL(amount) {
+            return formatNumber(amount) + ' TL';
         }
 
-        // Calculate financial scenarios
+        // Calculate both scenarios
         function calculate() {
+            const currentGold = parseFloat(document.getElementById('currentGold').value);
             const homePrice = parseFloat(document.getElementById('homePrice').value);
             const monthlyRent = parseFloat(document.getElementById('monthlyRent').value);
-            const goldPrice = parseFloat(document.getElementById('goldPrice').value);
-            const homeAppreciation = parseFloat(document.getElementById('homeAppreciation').value) / 100;
             const goldReturn = parseFloat(document.getElementById('goldReturn').value) / 100;
-            const investmentHorizon = parseFloat(document.getElementById('investmentHorizon').value);
+            const homeVsGold = parseFloat(document.getElementById('homeVsGold').value) / 100;
+            const years = parseInt(document.getElementById('investmentYears').value);
             const rentIncrease = parseFloat(document.getElementById('rentIncrease').value) / 100;
-            const maintenance = parseFloat(document.getElementById('maintenance').value);
-            const opportunityCost = parseFloat(document.getElementById('opportunityCost').value) / 100;
+            const homeMaintenance = parseFloat(document.getElementById('homeMaintenance').value);
 
-            // Future gold price
-            const futureGoldPrice = goldPrice * Math.pow(1 + goldReturn, investmentHorizon);
+            const futureGoldPrice = CURRENT_GOLD_PRICE * Math.pow(1 + goldReturn, years);
 
-            // Home buying calculations (cash purchase)
-            const totalMaintenanceCosts = maintenance * 12 * investmentHorizon;
-            const opportunityCostOfCash = homePrice * Math.pow(1 + opportunityCost, investmentHorizon) - homePrice;
-            const totalHomeCost = homePrice + totalMaintenanceCosts + opportunityCostOfCash;
-            const futureHomeValue = homePrice * Math.pow(1 + homeAppreciation, investmentHorizon);
-            const homeEquity = futureHomeValue - totalHomeCost;
-            const homeEquityInGold = homeEquity / futureGoldPrice;
+            // OPTION A: Buy Home
+            const goldAfterHomePurchase = currentGold - homePrice;
+            const grownRemainingGold = goldAfterHomePurchase * Math.pow(1 + goldReturn, years);
+            const totalHomeMaintenance = homeMaintenance * years;
+            const futureHomeValue = homePrice * Math.pow(1 + homeVsGold, years);
+            const homeScenarioTotal = grownRemainingGold + futureHomeValue - totalHomeMaintenance;
 
-            // Renting calculations
-            let totalRentPaid = 0;
-            let currentRent = monthlyRent;
-            for (let year = 0; year < investmentHorizon; year++) {
-                totalRentPaid += currentRent * 12;
-                currentRent *= (1 + rentIncrease);
+            // OPTION B: Keep Gold, Pay Rent
+            let goldSimulation = [];
+            let remainingGold = currentGold;
+            let rentGoldWarning = false;
+            
+            for (let year = 0; year <= years; year++) {
+                goldSimulation.push({
+                    year: year,
+                    gold: remainingGold
+                });
+                
+                if (year < years) {
+                    // Apply gold growth first
+                    remainingGold = remainingGold * (1 + goldReturn);
+                    
+                    // Subtract rent payments for the year
+                    const currentYearRent = monthlyRent * 12 * Math.pow(1 + rentIncrease, year);
+                    remainingGold = remainingGold - currentYearRent;
+                    
+                    if (remainingGold < 0) {
+                        rentGoldWarning = true;
+                        remainingGold = 0;
+                    }
+                }
             }
-            const rentInGold = totalRentPaid / futureGoldPrice;
 
-            // Gold investment calculations (investing the full home price amount)
-            const goldInvestmentValue = homePrice * Math.pow(1 + goldReturn, investmentHorizon);
-            const goldProfit = goldInvestmentValue - homePrice;
-            const goldGramsOwned = goldInvestmentValue / futureGoldPrice;
-
-            // Rent + Gold investment (invest home price amount in gold, pay rent from other sources)
-            const rentPlusGoldValue = goldInvestmentValue - totalRentPaid;
+            const goldScenarioTotal = remainingGold;
 
             // Update displays
-            document.getElementById('buyingCost').textContent = formatCurrency(totalHomeCost);
-            document.getElementById('buyingEquity').textContent = formatCurrency(homeEquity);
-            document.getElementById('buyingGold').textContent = formatGold(homeEquityInGold);
-
-            document.getElementById('rentingCost').textContent = formatCurrency(totalRentPaid);
-            document.getElementById('rentingGold').textContent = formatGold(rentInGold);
-            document.getElementById('rentPlusGold').textContent = formatCurrency(rentPlusGoldValue);
-
-            document.getElementById('goldValue').textContent = formatCurrency(goldInvestmentValue);
-            document.getElementById('goldProfit').textContent = formatCurrency(goldProfit);
-            document.getElementById('goldGrams').textContent = formatGold(goldGramsOwned);
-
-            // Determine winner
-            let bestValue = homeEquity;
-            let bestOption = 'EV SATIN ALMA (NAKİT)';
-
-            if (goldProfit > bestValue) {
-                bestValue = goldProfit;
-                bestOption = 'ALTIN YATIRIMI';
-            }
-
-            if (rentPlusGoldValue > bestValue) {
-                bestValue = rentPlusGoldValue;
-                bestOption = 'KİRA + ALTIN YATIRIMI';
-            }
-
-            document.getElementById('winner').innerHTML = `
-                🏆 <strong>EN İYİ SEÇENEK: ${bestOption}</strong><br>
-                Net Değer: ${formatCurrency(bestValue)}<br>
-                Altın Cinsinden: ${formatGold(bestValue / futureGoldPrice)}
-            `;
+            updateResultDisplays(homeScenarioTotal, goldScenarioTotal, futureGoldPrice, goldAfterHomePurchase, futureHomeValue, totalHomeMaintenance, currentGold, goldSimulation);
+            
+            // Show warning if needed
+            document.getElementById('warningBox').style.display = rentGoldWarning ? 'block' : 'none';
+            
+            // Update chart
+            updateChart(goldSimulation, homePrice, goldAfterHomePurchase, years, goldReturn);
+            
+            // Calculate break-even
+            calculateBreakeven(currentGold, homePrice, monthlyRent, goldReturn, rentIncrease, years, homeMaintenance);
         }
 
-        // Update slider displays
+        function updateResultDisplays(homeTotal, goldTotal, futureGoldPrice, goldAfterPurchase, futureHomeValue, totalMaintenance, currentGold, goldSim) {
+            // Home option
+            document.getElementById('homeOption').textContent = formatGrams(homeTotal);
+            document.getElementById('homeOptionTL').textContent = formatTL(homeTotal * futureGoldPrice);
+            document.getElementById('homeBreakdown').innerHTML = 
+                `Kalan altın: ${formatGrams(goldAfterPurchase * Math.pow(1 + parseFloat(document.getElementById('goldReturn').value) / 100, parseInt(document.getElementById('investmentYears').value)))}<br>` +
+                `+ Ev değeri: ${formatGrams(futureHomeValue)}<br>` +
+                `- Ev masrafı: ${formatGrams(totalMaintenance)}`;
+
+            // Gold option  
+            document.getElementById('goldOption').textContent = formatGrams(goldTotal);
+            document.getElementById('goldOptionTL').textContent = formatTL(goldTotal * futureGoldPrice);
+            
+            const totalRentPaid = currentGold * Math.pow(1 + parseFloat(document.getElementById('goldReturn').value) / 100, parseInt(document.getElementById('investmentYears').value)) - goldTotal;
+            document.getElementById('goldBreakdown').innerHTML = 
+                `Başlangıç: ${formatGrams(currentGold)}<br>` +
+                `Altın büyümesi sonrası<br>` +
+                `- Toplam kira: ${formatGrams(totalRentPaid)}`;
+
+            // Winner
+            const difference = Math.abs(homeTotal - goldTotal);
+            if (homeTotal > goldTotal) {
+                document.getElementById('winner').innerHTML = 
+                    `🏠 <strong>Şule için kazanan: EV ALMAK</strong><br>` +
+                    `Ev almak ${formatGrams(difference)} daha iyi<br>` +
+                    `(${formatTL(difference * futureGoldPrice)} değerinde)`;
+            } else {
+                document.getElementById('winner').innerHTML = 
+                    `💰 <strong>Şule için kazanan: ALTINI TUTMAK</strong><br>` +
+                    `Altını tutmak ${formatGrams(difference)} daha iyi<br>` +
+                    `(${formatTL(difference * futureGoldPrice)} değerinde)`;
+            }
+        }
+
+        function calculateBreakeven(currentGold, homePrice, monthlyRent, goldReturn, rentIncrease, years, homeMaintenance) {
+            // Binary search for break-even home vs gold appreciation rate
+            let low = -0.3, high = 0.3;
+            const tolerance = 0.001;
+            
+            for (let iterations = 0; iterations < 100; iterations++) {
+                const mid = (low + high) / 2;
+                
+                // Calculate home scenario with this appreciation rate
+                const goldAfterPurchase = currentGold - homePrice;
+                const grownGold = goldAfterPurchase * Math.pow(1 + goldReturn, years);
+                const futureHomeValue = homePrice * Math.pow(1 + mid, years);
+                const homeTotal = grownGold + futureHomeValue - (homeMaintenance * years);
+                
+                // Calculate gold scenario
+                let remainingGold = currentGold;
+                for (let year = 0; year < years; year++) {
+                    remainingGold = remainingGold * (1 + goldReturn);
+                    const currentYearRent = monthlyRent * 12 * Math.pow(1 + rentIncrease, year);
+                    remainingGold = remainingGold - currentYearRent;
+                    if (remainingGold < 0) remainingGold = 0;
+                }
+                
+                const diff = homeTotal - remainingGold;
+                
+                if (Math.abs(diff) < tolerance) {
+                    const breakevenPercent = (mid * 100).toFixed(1);
+                    document.getElementById('breakevenInsight').innerHTML = 
+                        `Evin altın karşısında yılda <strong>en az %${breakevenPercent}</strong> değer kazanması gerekiyor ki ev almak mantıklı olsun.<br>` +
+                        `Şu anki varsayımın: <strong>%${(parseFloat(document.getElementById('homeVsGold').value)).toFixed(1)}</strong>`;
+                    return;
+                }
+                
+                if (diff > 0) {
+                    high = mid;
+                } else {
+                    low = mid;
+                }
+            }
+        }
+
+        function updateChart(goldSimulation, homePrice, goldAfterPurchase, years, goldReturn) {
+            const ctx = document.getElementById('timeChart');
+            
+            if (timeChart) {
+                timeChart.destroy();
+            }
+            
+            // Prepare data
+            const labels = goldSimulation.map(point => `${point.year}. yıl`);
+            const goldData = goldSimulation.map(point => point.gold);
+            
+            // Home scenario data (simplified - just remaining gold + static home value)
+            const homeData = goldSimulation.map(point => {
+                const grownRemainingGold = goldAfterPurchase * Math.pow(1 + goldReturn, point.year);
+                const currentHomeValue = homePrice * Math.pow(1 + parseFloat(document.getElementById('homeVsGold').value) / 100, point.year);
+                return grownRemainingGold + currentHomeValue;
+            });
+            
+            timeChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: '💰 Altını Tut (Kira Öde)',
+                        data: goldData,
+                        borderColor: '#C9A84C',
+                        backgroundColor: 'rgba(201, 168, 76, 0.1)',
+                        tension: 0.4,
+                        borderWidth: 3,
+                        fill: false
+                    }, {
+                        label: '🏠 Ev Al (+ Kalan Altın)',
+                        data: homeData,
+                        borderColor: '#4ecdc4',
+                        backgroundColor: 'rgba(78, 205, 196, 0.1)',
+                        tension: 0.4,
+                        borderWidth: 3,
+                        fill: false
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            labels: {
+                                color: '#ffffff',
+                                font: {
+                                    size: 14
+                                }
+                            }
+                        },
+                        tooltip: {
+                            backgroundColor: 'rgba(26, 26, 46, 0.9)',
+                            titleColor: '#C9A84C',
+                            bodyColor: '#ffffff',
+                            borderColor: '#C9A84C',
+                            borderWidth: 1,
+                            callbacks: {
+                                label: function(context) {
+                                    return context.dataset.label + ': ' + formatGrams(context.parsed.y);
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            ticks: {
+                                color: '#cccccc'
+                            },
+                            grid: {
+                                color: 'rgba(255, 255, 255, 0.1)'
+                            }
+                        },
+                        y: {
+                            ticks: {
+                                color: '#cccccc',
+                                callback: function(value) {
+                                    return formatGrams(value);
+                                }
+                            },
+                            grid: {
+                                color: 'rgba(255, 255, 255, 0.1)'
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
         function updateDisplays() {
-            document.getElementById('homePriceDisplay').textContent = formatCurrency(document.getElementById('homePrice').value);
-            document.getElementById('monthlyRentDisplay').textContent = formatCurrency(document.getElementById('monthlyRent').value);
-            document.getElementById('goldPriceDisplay').textContent = formatCurrency(document.getElementById('goldPrice').value);
-            document.getElementById('homeAppreciationDisplay').textContent = document.getElementById('homeAppreciation').value + '%';
-            document.getElementById('goldReturnDisplay').textContent = document.getElementById('goldReturn').value + '%';
-            document.getElementById('investmentHorizonDisplay').textContent = document.getElementById('investmentHorizon').value + ' Yıl';
-            document.getElementById('rentIncreaseDisplay').textContent = document.getElementById('rentIncrease').value + '%';
-            document.getElementById('maintenanceDisplay').textContent = formatCurrency(document.getElementById('maintenance').value);
-            document.getElementById('opportunityCostDisplay').textContent = document.getElementById('opportunityCost').value + '%';
+            const currentGold = document.getElementById('currentGold').value;
+            const homePrice = document.getElementById('homePrice').value;
+            const monthlyRent = document.getElementById('monthlyRent').value;
+            const goldReturn = document.getElementById('goldReturn').value;
+            const homeVsGold = document.getElementById('homeVsGold').value;
+            const investmentYears = document.getElementById('investmentYears').value;
+            const rentIncrease = document.getElementById('rentIncrease').value;
+            const homeMaintenance = document.getElementById('homeMaintenance').value;
+
+            document.getElementById('currentGoldDisplay').textContent = formatGrams(currentGold);
+            document.getElementById('currentGoldTL').textContent = formatTL(currentGold * CURRENT_GOLD_PRICE);
+            
+            document.getElementById('homePriceDisplay').textContent = formatGrams(homePrice);
+            document.getElementById('homePriceTL').textContent = formatTL(homePrice * CURRENT_GOLD_PRICE);
+            
+            document.getElementById('monthlyRentDisplay').textContent = formatNumber(monthlyRent) + ' gram';
+            document.getElementById('monthlyRentTL').textContent = formatTL(monthlyRent * CURRENT_GOLD_PRICE) + '/ay';
+            
+            document.getElementById('goldReturnDisplay').textContent = goldReturn + '%';
+            document.getElementById('homeVsGoldDisplay').textContent = homeVsGold + '%';
+            document.getElementById('investmentYearsDisplay').textContent = investmentYears + ' yıl';
+            document.getElementById('rentIncreaseDisplay').textContent = rentIncrease + '%';
+            
+            document.getElementById('homeMaintenanceDisplay').textContent = homeMaintenance + ' gram/yıl';
+            document.getElementById('homeMaintenanceTL').textContent = formatTL(homeMaintenance * CURRENT_GOLD_PRICE) + '/yıl';
         }
 
         // Event listeners
-        document.getElementById('homePrice').addEventListener('input', () => { updateDisplays(); calculate(); });
-        document.getElementById('monthlyRent').addEventListener('input', () => { updateDisplays(); calculate(); });
-        document.getElementById('goldPrice').addEventListener('input', () => { updateDisplays(); calculate(); });
-        document.getElementById('homeAppreciation').addEventListener('input', () => { updateDisplays(); calculate(); });
-        document.getElementById('goldReturn').addEventListener('input', () => { updateDisplays(); calculate(); });
-        document.getElementById('investmentHorizon').addEventListener('input', () => { updateDisplays(); calculate(); });
-        document.getElementById('rentIncrease').addEventListener('input', () => { updateDisplays(); calculate(); });
-        document.getElementById('maintenance').addEventListener('input', () => { updateDisplays(); calculate(); });
-        document.getElementById('opportunityCost').addEventListener('input', () => { updateDisplays(); calculate(); });
+        const inputs = ['currentGold', 'homePrice', 'monthlyRent', 'goldReturn', 'homeVsGold', 'investmentYears', 'rentIncrease', 'homeMaintenance'];
+        inputs.forEach(inputId => {
+            document.getElementById(inputId).addEventListener('input', () => {
+                updateDisplays();
+                calculate();
+            });
+        });
 
-        // Initialize on page load
+        // Initialize
         document.addEventListener('DOMContentLoaded', () => {
             updateDisplays();
             calculate();
